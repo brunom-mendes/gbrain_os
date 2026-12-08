@@ -173,6 +173,17 @@ Every query routes on two orthogonal axes (6-tier resolution; [brains-and-source
 - **Brain** — which database (`host` default; mounted brains via `--brain`, `GBRAIN_BRAIN_ID`, `.gbrain-mount`).
 - **Source** — which repo inside a database (slugs scope per source; `--source`, `GBRAIN_SOURCE`, `.gbrain-source`).
 
+## Commands (Bun >= 1.4.4; scripts are bash)
+
+- Run from source: `bun run dev -- <args>` (= `bun run src/cli.ts`). Build binary: `bun run build` → `bin/gbrain`.
+- Typecheck: `bun run typecheck`. All CI guards: `bun run verify` (before pushing/`/ship`).
+- Unit tests: `bun run test` (parallel shards + serial pass; excludes `*.slow.test.ts` and `test/e2e/`).
+- Single file: `bun test test/<file>.test.ts`; single test: add `-t "<name>"`. Each `*.serial.test.ts` runs in its own process.
+- Slow / serial / E2E: `bun run test:slow`, `bun run test:serial`, `DATABASE_URL=postgresql://postgres:postgres@localhost:5434/gbrain_test bun run test:e2e` (Docker pgvector; see `docker-compose.test.yml`).
+- Full local CI gate in Docker: `bun run ci:local` (`ci:local:diff` for doc-only diffs).
+- After a freshness check fails: `bun run regen:all` (`--check` is read-only).
+- Test file suffix decides the lane: `*.test.ts` unit, `*.serial.test.ts` serial (listed in `scripts/serial-files.tsv`), `*.slow.test.ts` slow, `test/e2e/*` Postgres.
+
 ## Architecture and cross-cutting invariants
 
 Per-file detail loads on demand from [KEY_FILES.md](docs/architecture/KEY_FILES.md). These invariants apply across every change:
